@@ -92,6 +92,20 @@ app.get('/api/events/search', requireAuth, async (req, res, next) => {
   }
 })
 
+app.get('/api/admin/events', requireAuth, requireAdmin, async (_req, res, next) => {
+  try {
+    const { rows } = await pool.query(
+      `SELECT id, event_code AS "eventCode", name, venue, category,
+              starts_at AS "startsAt", ticket_price AS "ticketPrice",
+              seats_available AS "seatsAvailable"
+       FROM events ORDER BY starts_at ASC`,
+    )
+    res.json({ events: rows })
+  } catch (error) {
+    next(error)
+  }
+})
+
 app.get('/api/events', requireAuth, async (_req, res, next) => {
   try {
     const { rows } = await pool.query(

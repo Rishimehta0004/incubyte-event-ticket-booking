@@ -48,6 +48,7 @@ function App() {
   const [auth, setAuth] = useState<AuthState | null>(readAuth)
   const [view, setView] = useState<View>('discover')
   const [events, setEvents] = useState<Event[]>([])
+  const [adminEvents, setAdminEvents] = useState<Event[]>([])
   const [bookings, setBookings] = useState<Booking[]>([])
   const [filters, setFilters] = useState<Filters>(emptyFilters)
   const [notice, setNotice] = useState('')
@@ -70,6 +71,10 @@ function App() {
     const result = await api<{ bookings: Booking[] }>('/api/bookings/me', activeAuth.token)
     setBookings(result.bookings)
   }, [])
+  const loadAdminEvents = useCallback(async (activeAuth: AuthState) => {
+    const result = await api<{ events: Event[] }>('/api/admin/events', activeAuth.token)
+    setAdminEvents(result.events)
+  }, [])
   const reportLoadError = useCallback((cause: Error) => setError(cause.message), [])
 
   useEffect(() => {
@@ -80,9 +85,14 @@ function App() {
   // oxlint-disable react/set-state-in-effect -- async request results must be shown to the user
   useEffect(() => {
     if (!auth) return
-    const load = view === 'bookings' ? loadBookings(auth) : loadEvents(auth, filters)
+    const load =
+      view === 'bookings'
+        ? loadBookings(auth)
+        : view === 'admin' && auth.user.role === 'admin'
+          ? loadAdminEvents(auth)
+          : loadEvents(auth, filters)
     void load.catch(reportLoadError)
-  }, [auth, filters, loadBookings, loadEvents, reportLoadError, view])
+  }, [auth, filters, loadAdminEvents, loadBookings, loadEvents, reportLoadError, view])
   // oxlint-enable react/set-state-in-effect
 
   function showMessage(message: string) {
@@ -96,6 +106,7 @@ function App() {
     sessionStorage.removeItem('event-booking-user')
     setAuth(null)
     setEvents([])
+    setAdminEvents([])
     setBookings([])
     setView('discover')
   }
@@ -272,10 +283,14 @@ function App() {
         {view === 'admin' && authenticated.user.role === 'admin' && (
           <AdminStudio
             token={authenticated.token}
-            events={events}
+            events={adminEvents}
+            now={now}
             error={error}
             notice={notice}
-            onChange={async (message) => { showMessage(message); await loadEvents(authenticated, filters) }}
+            onChange={async (message) => {
+              showMessage(message)
+              await Promise.all([loadAdminEvents(authenticated), loadEvents(authenticated, filters)])
+            }}
             onError={(message) => setError(message)}
           />
         )}
@@ -341,12 +356,14 @@ function AuthScreen({ onAuthenticated }: { onAuthenticated: (auth: AuthState) =>
 function EventCard({ event, index, now, onBook }: { event: Event; index: number; now: number; onBook: () => void }) {
   const startsAt = new Date(event.startsAt)
   const color = categoryColors[event.category.toLowerCase()] ?? ['coral', 'blue', 'green', 'violet'][index % 4]
-  const unavailable = event.seatsAvailable < 1 || startsAt.getTime() <= now
+  const status = eventStatus(event, now)
+  const unavailable = status !== 'On sale'
   return (
     <article className="event-card">
       <div className={`event-art ${color}`}>
         <span className="event-art-label">{event.category.toUpperCase()}</span>
         <span className="event-art-number">{String(index + 1).padStart(2, '0')}</span>
+        {status !== 'On sale' && <span className={`event-status ${status === 'Sold out' ? 'status-sold-out' : 'status-ended'}`}>{status}</span>}
         <span className="event-art-shape">✳</span>
         <span className="event-art-name">{event.name.split(' ').slice(0, 2).join(' ')}</span>
         <span className="event-art-date">{startsAt.toLocaleDateString('en-US', { month: 'short', day: '2-digit' })}</span>
@@ -355,7 +372,7 @@ function EventCard({ event, index, now, onBook }: { event: Event; index: number;
         <div className="event-meta"><span>{startsAt.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })}</span><span className="meta-dot">·</span><span>{startsAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</span></div>
         <h3>{event.name}</h3>
         <p className="event-venue"><span>⌖</span> {event.venue}</p>
-        <div className="event-bottom"><span className="event-price">{formatPrice(event.ticketPrice)} <small>/ ticket</small></span><button className="book-button" disabled={unavailable} onClick={onBook}>{unavailable ? (event.seatsAvailable < 1 ? 'Sold out' : 'Started') : 'Get tickets'} <span>↗</span></button></div>
+        <div className="event-bottom"><span className="event-price">{formatPrice(event.ticketPrice)} <small>/ ticket</small></span><button className="book-button" disabled={unavailable} onClick={onBook}>{unavailable ? status : 'Get tickets'} <span>↗</span></button></div>
         <p className="seats-note">{event.seatsAvailable} {event.seatsAvailable === 1 ? 'seat' : 'seats'} left · {event.eventCode}</p>
       </div>
     </article>
@@ -368,7 +385,7 @@ function BookingRow({ booking, now, onCancel }: { booking: Booking; now: number;
   return (
     <article className={`booking-row ${booking.status === 'cancelled' ? 'booking-cancelled' : ''}`}>
       <div className="booking-date"><strong>{startsAt.toLocaleDateString('en-US', { day: '2-digit' })}</strong><span>{startsAt.toLocaleDateString('en-US', { month: 'short' }).toUpperCase()}</span></div>
-      <div className="booking-main"><p className="eyebrow">{booking.eventCode} · {booking.status.toUpperCase()}</p><h3>{booking.eventName}</h3><p>{booking.venue} · {startsAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</p></div>
+      <div className="booking-main"><p className="eyebrow">{booking.eventCode} · {booking.status.toUpperCase()}</p><h3>{booking.eventName}</h3><p>{booking.venue} · {startsAt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}</p><p className="booked-at">Booked {new Date(booking.bookedAt).toLocaleString('en-US', { dateStyle: 'medium', timeStyle: 'short' })}</p></div>
       <div className="booking-info"><strong>{booking.tickets} {booking.tickets === 1 ? 'ticket' : 'tickets'}</strong><span>{formatPrice(booking.totalPrice)} total</span></div>
       {canCancel && <button className="cancel-button" onClick={onCancel}>Cancel booking</button>}
     </article>
@@ -379,12 +396,21 @@ function BookingModal({ event, onClose, onBook }: { event: Event; onClose: () =>
   const [tickets, setTickets] = useState(1)
   const [busy, setBusy] = useState(false)
   const total = Number(event.ticketPrice) * tickets
+  const validationMessage =
+    tickets < 1
+      ? 'Select at least 1 ticket.'
+      : tickets > event.seatsAvailable
+        ? `Only ${event.seatsAvailable} ${event.seatsAvailable === 1 ? 'seat is' : 'seats are'} available.`
+        : !Number.isInteger(tickets)
+          ? 'Ticket quantity must be a whole number.'
+          : ''
   return (
     <div className="modal-backdrop" onMouseDown={(e) => { if (e.target === e.currentTarget) onClose() }}>
       <section className="booking-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
         <button className="modal-close" onClick={onClose} aria-label="Close">×</button>
         <p className="eyebrow">MAKE IT A NIGHT</p><h2 id="modal-title">{event.name}</h2><p className="modal-venue">{event.venue} · {new Date(event.startsAt).toLocaleString()}</p>
         <label className="ticket-quantity">Tickets <input type="number" min={1} max={event.seatsAvailable} value={tickets} onChange={(e) => setTickets(Number(e.target.value))} /></label>
+        {validationMessage && <p className="ticket-validation" role="status">{validationMessage}</p>}
         <div className="modal-total"><span>Total</span><strong>{formatPrice(total)}</strong></div>
         <button className="search-button modal-confirm" disabled={busy || tickets < 1 || tickets > event.seatsAvailable || !Number.isInteger(tickets)} onClick={async () => { setBusy(true); await onBook(tickets); setBusy(false) }}>{busy ? 'Confirming…' : 'Confirm tickets'} <span>↗</span></button>
         <p className="modal-safe">Secure checkout · Cancel before the event starts</p>
@@ -393,7 +419,7 @@ function BookingModal({ event, onClose, onBook }: { event: Event; onClose: () =>
   )
 }
 
-function AdminStudio({ token, events, error, notice, onChange, onError }: { token: string; events: Event[]; error: string; notice: string; onChange: (message: string) => Promise<void>; onError: (message: string) => void }) {
+function AdminStudio({ token, events, now, error, notice, onChange, onError }: { token: string; events: Event[]; now: number; error: string; notice: string; onChange: (message: string) => Promise<void>; onError: (message: string) => void }) {
   const [editing, setEditing] = useState<Event | null>(null)
   const [seatsEvent, setSeatsEvent] = useState('')
   const [seatCount, setSeatCount] = useState('10')
@@ -476,7 +502,7 @@ function AdminStudio({ token, events, error, notice, onChange, onError }: { toke
             <label>Seats to add<input type="number" min="1" required value={seatCount} onChange={(e) => setSeatCount(e.target.value)} /></label>
             <button className="search-button" type="submit" disabled={!seatsEvent}>Add seats <span>↗</span></button>
           </form>
-          <div className="admin-card inventory-card"><p className="eyebrow">ON THE CALENDAR</p><h3>{events.length} upcoming {events.length === 1 ? 'event' : 'events'}</h3>{events.map((event) => <div className="inventory-row" key={event.id}><div><strong>{event.name}</strong><span>{event.seatsAvailable} seats · {formatPrice(event.ticketPrice)}</span></div><div className="inventory-actions"><button onClick={() => editEvent(event)}>Edit</button><button onClick={() => deleteEvent(event)} aria-label={`Delete ${event.name}`}>×</button></div></div>)}</div>
+          <div className="admin-card inventory-card"><p className="eyebrow">EVENT INVENTORY</p><h3>{events.length} {events.length === 1 ? 'event' : 'events'}</h3>{events.map((event) => <div className="inventory-row" key={event.id}><div><strong>{event.name}</strong><span>{event.seatsAvailable} seats · {formatPrice(event.ticketPrice)}</span><span className={`inventory-status ${eventStatus(event, now) === 'On sale' ? '' : 'inventory-status-muted'}`}>{eventStatus(event, now)} · {new Date(event.startsAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span></div><div className="inventory-actions"><button onClick={() => editEvent(event)}>Edit</button><button onClick={() => deleteEvent(event)} aria-label={`Delete ${event.name}`}>×</button></div></div>)}</div>
         </div>
       </div>
     </section>
@@ -489,6 +515,12 @@ function emptyEventForm() {
 
 function formatPrice(value: string | number) {
   return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 }).format(Number(value))
+}
+
+function eventStatus(event: Event, now: number): 'On sale' | 'Sold out' | 'Event ended' {
+  if (new Date(event.startsAt).getTime() <= now) return 'Event ended'
+  if (event.seatsAvailable < 1) return 'Sold out'
+  return 'On sale'
 }
 
 export default App

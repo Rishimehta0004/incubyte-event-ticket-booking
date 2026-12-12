@@ -70,6 +70,9 @@
 .event-art.violet { background: #8b7182; }
 .event-art-label { font-size: 8px; font-weight: 700; letter-spacing: 1.5px; }
 .event-art-number { position: absolute; top: 14px; right: 17px; color: #ffffffa6; font-size: 9px; letter-spacing: 1px; }
+.event-status { position: absolute; z-index: 1; top: 34px; right: 15px; padding: 5px 8px; background: #fffdf0e8; color: #67513c; font-size: 8px; font-weight: 700; letter-spacing: .55px; text-transform: uppercase; }
+.status-sold-out { color: #a64e3c; }
+.status-ended { color: #615d58; }
 .event-art-shape { position: absolute; top: 25px; right: 47px; color: #ffffff74; font-size: 82px; line-height: 1; }
 .event-art-name { max-width: 75%; font-family: var(--serif); font-size: 29px; line-height: 1.02; }
 .event-art-date { position: absolute; right: 19px; bottom: 19px; font-size: 9px; font-weight: 700; letter-spacing: 1px; }
@@ -105,6 +108,7 @@
 .booking-main .eyebrow { margin-bottom: 5px; font-size: 8px; }
 .booking-main h3 { margin: 0 0 4px; font-family: var(--serif); font-size: 19px; font-weight: 400; }
 .booking-main > p:last-child { margin: 0; color: #938d85; font-size: 10px; }
+.booking-main .booked-at { margin-top: 5px; color: #a09990; font-size: 9px; }
 .booking-info { display: flex; flex-direction: column; gap: 5px; font-size: 11px; }
 .booking-info span { color: #8e877e; font-size: 10px; }
 .cancel-button { padding: 9px 11px; border: 1px solid #e4d7d0; background: transparent; color: #a15946; font-size: 9px; }
@@ -118,6 +122,7 @@
 .modal-venue { margin: 8px 0 25px; color: #8c867e; font-size: 11px; }
 .ticket-quantity { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 11px; }
 .ticket-quantity input { width: 68px; padding: 8px; border: 1px solid var(--line); background: white; text-align: center; }
+.ticket-validation { margin: 8px 0 0; color: #a34630; font-size: 10px; }
 .modal-total { display: flex; align-items: center; justify-content: space-between; padding: 19px 0; font-size: 12px; }
 .modal-total strong { font-size: 17px; }
 .modal-confirm { width: 100%; }
@@ -138,6 +143,8 @@
 .inventory-row > div:first-child { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .inventory-row strong { overflow: hidden; color: #514a43; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .inventory-row span { color: #9b948b; font-size: 9px; }
+.inventory-row .inventory-status { color: #55744f; font-size: 8px; font-weight: 600; letter-spacing: .3px; text-transform: uppercase; }
+.inventory-row .inventory-status-muted { color: #a15a44; }
 .inventory-actions { display: flex; gap: 5px; }
 .inventory-actions button { padding: 5px 8px; border: 1px solid var(--line); background: white; color: #716961; font-size: 9px; }
 .inventory-actions button:last-child { color: #ae5840; font-size: 15px; line-height: 12px; }

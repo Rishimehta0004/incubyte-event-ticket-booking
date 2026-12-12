@@ -11,7 +11,8 @@
     "test:watch": "vitest",
     "lint": "oxlint",
     "db:migrate": "tsx src/db/migrate.ts",
-    "db:seed-admin": "tsx src/db/seedAdmin.ts"
+    "db:seed-admin": "tsx src/db/seedAdmin.ts",
+    "db:seed-demo": "tsx src/db/seedDemo.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.2",
