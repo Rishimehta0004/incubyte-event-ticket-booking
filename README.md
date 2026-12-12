@@ -146,7 +146,7 @@ See [reports/backend-test-report.md](./reports/backend-test-report.md) for the r
 
 - This folder is intended to be the **fresh assessment repository**, separate from the existing notes application. Initialize and publish this folder as its own repository; do not reuse the parent repository history.
 - Keep commits small, descriptive, and honest about the actual test-first/red-green-refactor steps. The assessment requires the first commit to be after you received the assignment. AI-assisted commits need the co-author trailer required by the assessment.
-- Before submission, add the **unmodified, complete export of every AI conversation/session used for this assessment** to a root `prompts/` folder (or public share links as allowed by the brief). Do not use a summary or a reconstructed transcript. I cannot export the host's exact chat archive from this workspace; verify this deliverable yourself.
+- The supplied Copilot Chat transcript is in [prompts/copilot-vscode-chat-history.md](./prompts/copilot-vscode-chat-history.md). Local file paths and the local demo password were redacted as permitted by the brief. Confirm that it covers every Copilot session used for this assessment; add any other session exports in their original format before submission.
 - Confirm screenshots, the test report, the public repository or verified Git bundle, setup instructions, and AI disclosure are present before sending the submission.
 
 ## My AI Usage
