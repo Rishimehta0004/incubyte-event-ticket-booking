@@ -146,6 +146,51 @@ describe('authentication and event access', () => {
     expect(forbiddenAdd.status).toBe(403)
   })
 
+  it('applies concurrent administrator seat additions without losing updates', async () => {
+    const adminToken = await login(adminEmail, adminPassword)
+    const event = await createEvent(adminToken, 2)
+
+    const results = await Promise.all([
+      request(app)
+        .post(`/api/events/${event.body.event.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 4 }),
+      request(app)
+        .post(`/api/events/${event.body.event.id}/add-seats`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ seats: 7 }),
+    ])
+
+    expect(results.map((result) => result.status)).toEqual([200, 200])
+    expect(
+      (await pool.query('SELECT seats_available FROM events WHERE id = $1', [event.body.event.id])).rows[0]
+        .seats_available,
+    ).toBe(13)
+  })
+
+  it('lets administrators inspect all events, including sold-out and past events', async () => {
+    const adminToken = await login(adminEmail, adminPassword)
+    const userToken = await register()
+    await createEvent(adminToken, 0, { eventCode: 'SOLD-001' })
+    await createEvent(adminToken, 3, {
+      eventCode: 'PAST-003',
+      startsAt: new Date(Date.now() - 60_000).toISOString(),
+    })
+
+    const adminResult = await request(app)
+      .get('/api/admin/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+    const forbiddenResult = await request(app)
+      .get('/api/admin/events')
+      .set('Authorization', `Bearer ${userToken}`)
+
+    expect(adminResult.status).toBe(200)
+    expect(adminResult.body.events).toHaveLength(2)
+    expect(adminResult.body.events.some((event: { eventCode: string }) => event.eventCode === 'SOLD-001')).toBe(true)
+    expect(adminResult.body.events.some((event: { eventCode: string }) => event.eventCode === 'PAST-003')).toBe(true)
+    expect(forbiddenResult.status).toBe(403)
+  })
+
   it('rejects malformed resource IDs with a client error', async () => {
     const userToken = await register()
     const response = await request(app)
@@ -198,6 +243,7 @@ describe('booking and cancellation', () => {
 
     expect(bookingResponse.status).toBe(201)
     expect(bookingResponse.body.booking.totalPrice).toBe('50.00')
+    expect(bookingResponse.body.booking.bookedAt).toBeTruthy()
     expect((await pool.query('SELECT seats_available FROM events WHERE id = $1', [eventId])).rows[0].seats_available).toBe(1)
 
     expect((await request(app).post(`/api/bookings/${bookingId}/cancel`).set('Authorization', `Bearer ${userToken}`)).status).toBe(200)
