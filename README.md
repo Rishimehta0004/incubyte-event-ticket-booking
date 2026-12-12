@@ -106,6 +106,17 @@ npm run dev
 
 Set `VITE_API_URL` in `frontend/.env.local` if the API is hosted at a different URL. Set `FRONTEND_ORIGIN` in the root `.env` to the deployed frontend origin(s) when running outside local development.
 
+## Optional live demo deployment
+
+The deployment template uses a Vercel static frontend, a Render Node.js API, and a Neon PostgreSQL database. The free demo has cold starts and provider quotas; Render's free web service can spin down after inactivity. This setup avoids Render's free PostgreSQL database, which expires after 30 days. See the current [Render free plan limits](https://render.com/docs/free) and [Neon Free plan quotas](https://neon.com/faqs/free-plan-limits-and-quotas).
+
+1. Create a Neon project and copy its PostgreSQL connection string. Keep it private; do not put it in Git or in `VITE_API_URL`.
+2. In Vercel, import this repository, set the project root to `frontend`, and deploy. Set `VITE_API_URL` to the Render API origin after the API is deployed. Vercel's [Vite deployment guide](https://vercel.com/docs/frameworks/frontend/vite) covers the project setup.
+3. In Render, create a Blueprint from the repository root using [render.yaml](./render.yaml). Set `DATABASE_URL` to the Neon connection string and `FRONTEND_ORIGIN` to the Vercel site's exact origin in the service environment. Render generates `JWT_SECRET`; the Blueprint enables TLS for the database connection and runs the idempotent schema setup when the service starts.
+4. Once both services are deployed, set Vercel's `VITE_API_URL` to the Render service origin and redeploy the frontend. Seed the sample events once from the Render Shell with `node backend/dist/db/seedDemo.js`.
+
+The API is public and permits account registration, but this deployment does not seed an admin account. Do not reuse the local demo admin password or publish a live admin password; admin access allows event changes and deletion. Add the final frontend URL here after deployment. The live API can take a little time to wake up after inactivity on Render's free plan.
+
 ## Tests and quality checks
 
 The integration test suite uses a separate PostgreSQL database configured by `TEST_DATABASE_URL`; it creates the schema and clears its tables between tests. The test bootstrap explicitly selects `TEST_DATABASE_URL` and refuses to run when it resolves to the same database as `DATABASE_URL`. **Never point `TEST_DATABASE_URL` at production or at a database containing data you need.**
