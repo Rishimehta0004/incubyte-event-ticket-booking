@@ -7,18 +7,18 @@
 ## Result
 
 ```text
-Test Files  2 passed (2)
-Tests       28 passed (28)
+Test Files  3 passed (3)
+Tests       34 passed (34)
 ```
 
 ## Coverage
 
 | Metric | Result |
 | --- | ---: |
-| Statements | 87.23% (205/235) |
-| Branches | 75.78% (97/128) |
-| Functions | 95.12% (39/41) |
-| Lines | 87.66% (199/227) |
+| Statements | 87.55% (218/249) |
+| Branches | 76.47% (104/136) |
+| Functions | 95.45% (42/44) |
+| Lines | 87.96% (212/241) |
 
 Coverage is not a substitute for review; the suite focuses on the booking rules, authorization, database integrity, and concurrency cases specified in the assessment.
 
@@ -41,4 +41,4 @@ npm run lint
 npm audit
 ```
 
-The test setup creates the schema and truncates its tables between tests. Never use a production or valuable database as `TEST_DATABASE_URL`.
+The test setup creates the schema and truncates its tables between tests. It always selects `TEST_DATABASE_URL` and refuses to run if it resolves to the same database as `DATABASE_URL`. Never use a production or valuable database as `TEST_DATABASE_URL`.

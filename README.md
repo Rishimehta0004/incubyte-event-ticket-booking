@@ -82,6 +82,18 @@ npm run db:seed-admin --workspace backend
 
 The seed command creates or updates the admin account from the local `.env` values. It never gives admin privileges to a public registration.
 
+For this local checkout, the ignored `.env` is configured with `admin@gather.test` / `local-admin-password-2026`. To reproduce the demo account elsewhere, set those values in your untracked `.env` before running the seed command. This is a throwaway local-only credential; use your own strong password and never reuse it on a deployed service.
+
+### Optional demo events
+
+Populate a few sample events, including an upcoming sold-out event and a past event:
+
+```bash
+npm run db:seed-demo --workspace backend
+```
+
+The seed is idempotent and only inserts missing event codes. The customer dashboard lists upcoming events; the admin-only **Event studio** shows the full inventory, including sold-out and ended events.
+
 ### 3. Start the application
 
 ```bash
@@ -96,7 +108,7 @@ Set `VITE_API_URL` in `frontend/.env.local` if the API is hosted at a different 
 
 ## Tests and quality checks
 
-The integration test suite uses a separate PostgreSQL database configured by `TEST_DATABASE_URL`; it creates the schema and clears its tables between tests. **Never point `TEST_DATABASE_URL` at production or at a database containing data you need.**
+The integration test suite uses a separate PostgreSQL database configured by `TEST_DATABASE_URL`; it creates the schema and clears its tables between tests. The test bootstrap explicitly selects `TEST_DATABASE_URL` and refuses to run when it resolves to the same database as `DATABASE_URL`. **Never point `TEST_DATABASE_URL` at production or at a database containing data you need.**
 
 ```bash
 npm test
@@ -106,7 +118,7 @@ npm run lint
 npm audit
 ```
 
-The test suite covers authentication/authorization, duplicate event codes, input validation, filtered search, booking price snapshots, seat restoration, cancellation ownership/timing/idempotency, and concurrent attempts to book the last seat.
+The test suite covers test-database isolation, authentication/authorization, duplicate event codes, input validation, filtered search, booking price snapshots, seat restoration, cancellation ownership/timing/idempotency, and concurrent attempts to book the last seat.
 
 ### Latest local verification
 
