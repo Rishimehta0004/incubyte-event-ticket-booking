@@ -20,6 +20,15 @@ describe('test database configuration', () => {
     ).toThrow(/must not be the same/)
   })
 
+  it('refuses the same database even when connection credentials differ', () => {
+    expect(() =>
+      resolveTestDatabaseUrl(
+        'postgresql://app:app-password@localhost:5432/event_ticket_booking',
+        'postgres://test:test-password@localhost:5432/event_ticket_booking',
+      ),
+    ).toThrow(/must not be the same/)
+  })
+
   it('uses an isolated default when no database URLs are provided', () => {
     expect(resolveTestDatabaseUrl(undefined, undefined)).toBe(
       'postgresql://localhost:5432/event_ticket_booking_test',
