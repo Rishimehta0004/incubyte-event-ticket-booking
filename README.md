@@ -37,7 +37,7 @@ Search accepts optional `name`, `venue`, `category`, `from`, `to`, `minPrice`, a
 
 ### Prerequisites
 
-- Node.js 20+
+- Node.js 20.19+ (or a newer supported LTS release)
 - PostgreSQL 15+ (or Docker with Docker Compose)
 
 ### 1. Configure PostgreSQL
