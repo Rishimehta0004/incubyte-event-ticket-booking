@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: event_ticket_booking
+      POSTGRES_USER: events
+      POSTGRES_PASSWORD: local-events-password
+    ports:
+      - "5432:5432"
+    volumes:
+      - event-booking-postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U events -d event_ticket_booking"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  event-booking-postgres:
