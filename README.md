@@ -108,7 +108,7 @@ Set `VITE_API_URL` in `frontend/.env.local` if the API is hosted at a different 
 
 ## Optional live demo deployment
 
-The deployment template uses a Vercel static frontend, a Render Node.js API, and a Neon PostgreSQL database. The free demo has cold starts and provider quotas; Render's free web service can spin down after inactivity. This setup avoids Render's free PostgreSQL database, which expires after 30 days. See the current [Render free plan limits](https://render.com/docs/free) and [Neon Free plan quotas](https://neon.com/faqs/free-plan-limits-and-quotas).
+The deployment template uses a Vercel static frontend, a Render Node.js API, and a Neon PostgreSQL database. The API and database are configured for Singapore. The free demo has cold starts and provider quotas; Render's free web service can spin down after inactivity. This setup avoids Render's free PostgreSQL database, which expires after 30 days. See the current [Render free plan limits](https://render.com/docs/free) and [Neon Free plan quotas](https://neon.com/faqs/free-plan-limits-and-quotas).
 
 1. Create a Neon project and copy its PostgreSQL connection string. Keep it private; do not put it in Git or in `VITE_API_URL`.
 2. In Vercel, import this repository, set the project root to `frontend`, and deploy. Set `VITE_API_URL` to the Render API origin after the API is deployed. Vercel's [Vite deployment guide](https://vercel.com/docs/frameworks/frontend/vite) covers the project setup.
